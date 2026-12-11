@@ -1,0 +1,1094 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Financial Stock Market Analysis</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F7F9FC;
+    margin: 0;
+    padding: 22px;
+    color: #17324D;
+}
+
+header {
+    background: linear-gradient(120deg, #17324D, #176B45);
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 18px #17324D24;
+}
+
+header h1 { margin: 0 0 10px; font-size: 28px; }
+header p { margin: 0; color: #D6F5E3; }
+
+.search-section, .details, .watchlist {
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    max-width: 1100px;
+    margin: 18px auto;
+    box-shadow: 0 4px 16px #17324D12;
+}
+
+.search-section { text-align: center; }
+
+input {
+    padding: 12px;
+    width: 260px;
+    max-width: 100%;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    margin: 7px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #16834A;
+    box-shadow: 0 0 0 3px #16834A20;
+}
+
+button {
+    padding: 11px 17px;
+    border: none;
+    border-radius: 7px;
+    background: #16834A;
+    color: white;
+    cursor: pointer;
+    margin: 5px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover { background: #116B3B; }
+h2 { color: #17324D; }
+
+hr {
+    border: none;
+    border-top: 1px solid #E5EAF1;
+    margin: 25px 0;
+}
+
+.stock-values {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.value-card {
+    background: #F7F9FC;
+    padding: 15px;
+    border-radius: 9px;
+    border-left: 4px solid #16834A;
+}
+
+.value-card p { margin: 5px 0; color: #64748B; }
+.value-card b { color: #17324D; font-size: 18px; }
+
+.chart-section {
+    max-width: 1250px;
+    margin: 20px auto;
+    background: white;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px #17324D12;
+}
+
+iframe {
+    display: block;
+    width: 100%;
+    height: 1250px;
+    border: none;
+    background: #F7F9FC;
+    border-radius: 10px;
+}
+
+.watch-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    background: #F7F9FC;
+    padding: 13px;
+    margin: 9px 0;
+    border-radius: 8px;
+    border-left: 4px solid #16834A;
+}
+
+.manual-refresh-btn { background: #17324D; }
+.manual-refresh-btn:hover { background: #102638; }
+
+.remove-btn { background: #DC5353; }
+.remove-btn:hover { background: #B83232; }
+
+.company-result {
+    padding: 12px;
+    background: #F7F9FC;
+    margin: 8px;
+    border-radius: 8px;
+    border-left: 4px solid #16834A;
+}
+
+.refresh-section {
+    background: #F7F9FC;
+    padding: 18px;
+    margin-top: 20px;
+    border-radius: 10px;
+    border: 1px solid #D6E8DA;
+}
+
+#refreshStatus {
+    font-weight: bold;
+    color: #176B45;
+}
+
+footer {
+    text-align: center;
+    color: #64748B;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+/* EDIT AND MANAGE DATA */
+
+.data-management {
+    max-width: 1250px;
+    margin: 20px auto;
+    background: white;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px #17324D12;
+}
+
+.data-form {
+    background: #F7F9FC;
+    border: 1px solid #E5EAF1;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 15px 0;
+}
+
+.data-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.data-form-grid input {
+    width: 100%;
+    margin: 4px 0;
+}
+
+.data-table-wrap { overflow-x: auto; }
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+    margin-top: 12px;
+}
+
+.data-table th, .data-table td {
+    padding: 10px;
+    border-bottom: 1px solid #E5EAF1;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.data-table th {
+    background: #17324D;
+    color: white;
+}
+
+.edit-btn { background: #D97706; }
+.edit-btn:hover { background: #B45309; }
+
+@media (max-width: 600px) {
+    body { padding: 10px; }
+    header h1 { font-size: 21px; }
+
+    .search-section, .details, .watchlist {
+        padding: 14px;
+    }
+
+    input {
+        width: 100%;
+        margin: 7px 0;
+    }
+
+    iframe { height: 1500px; }
+    .watch-item { gap: 10px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Financial Stock Market Analysis</h1>
+    <p>Professional Multi-Stock Analysis Dashboard</p>
+</header>
+
+<!-- SEARCH STOCK -->
+
+<div class="search-section">
+
+    <h2>Search Stock</h2>
+
+    <input type="text" id="symbol" placeholder="Enter Symbol (TCS.NS)">
+    <button onclick="searchStock()">Search Stock</button>
+
+    <hr>
+
+    <h2>Search Company</h2>
+
+    <input type="text" id="company" placeholder="TCS / INFOSYS / RELIANCE">
+    <button onclick="searchCompany()">Search Company</button>
+
+    <div id="companyResults"></div>
+
+</div>
+
+<!-- STOCK DETAILS -->
+
+<div class="details" id="details">
+    <h2>Stock Details</h2>
+    Search a stock to view its details.
+</div>
+
+<!-- STOCK CHARTS -->
+
+<div class="chart-section">
+    <h2>Stock Charts & Analysis</h2>
+
+    <iframe id="chart" title="Stock Analysis Charts"></iframe>
+</div>
+
+<!-- EDIT AND MANAGE DATA -->
+
+<div class="data-management" id="dataManagement">
+
+    <h2>Edit & Manage Stock Data</h2>
+
+    <p id="manageSymbol">
+        Search a stock first, then click Manage Data.
+    </p>
+
+    <button onclick="openDataManagement()">
+        Load / Refresh Records
+    </button>
+
+    <div class="data-form">
+
+        <h3 id="dataFormTitle">Add New Stock Record</h3>
+
+        <input type="hidden" id="recordId">
+
+        <div class="data-form-grid">
+
+            <input type="date" id="dataDate" aria-label="Stock date">
+
+            <input type="number" step="0.01" id="dataOpen" placeholder="Open">
+
+            <input type="number" step="0.01" id="dataHigh" placeholder="High">
+
+            <input type="number" step="0.01" id="dataLow" placeholder="Low">
+
+            <input type="number" step="0.01" id="dataClose" placeholder="Close">
+
+            <input type="number" step="1" min="0" id="dataVolume" placeholder="Volume">
+
+        </div>
+
+        <button onclick="saveStockRecord()">Save Record</button>
+
+        <button class="manual-refresh-btn" onclick="resetDataForm()">
+            Clear Form
+        </button>
+
+        <p id="dataMessage"></p>
+
+    </div>
+
+    <h3>Saved Stock Records</h3>
+
+    <div class="data-table-wrap" id="dataRecords">
+        Select a stock and click Load / Refresh Records.
+    </div>
+
+</div>
+
+<!-- WATCHLIST AND REFRESH -->
+
+<div class="watchlist">
+
+    <h2>My Stock Watchlist</h2>
+
+    <button onclick="loadWatchlist()">View Watchlist</button>
+
+    <div id="watchlist">
+        Click View Watchlist to see saved stocks.
+    </div>
+
+    <section class="refresh-section">
+
+        <h2>Stock Data Refresh</h2>
+
+        <button class="manual-refresh-btn" onclick="manualRefresh()">
+            Manual Refresh
+        </button>
+
+        <hr>
+
+        <h2>Automatic Stock Refresh</h2>
+
+        <label for="refreshInterval">Refresh Interval (Minutes):</label>
+        <br>
+
+        <input type="number" id="refreshInterval" value="5" min="1">
+
+        <br>
+
+        <button onclick="startAutoRefresh()">Start Auto Refresh</button>
+
+        <button onclick="stopAutoRefresh()">Stop Auto Refresh</button>
+
+        <p id="refreshStatus">Refresh is stopped.</p>
+
+    </section>
+
+</div>
+
+<footer>
+    Financial Stock Market Analysis | Python | FastAPI | MySQL
+</footer>
+
+<script>
+
+let currentSymbol = "";
+
+/* SEARCH STOCK */
+
+async function searchStock() {
+
+    const symbol = document.getElementById("symbol")
+        .value.trim().toUpperCase();
+
+    if (!symbol) {
+        alert("Please enter stock symbol");
+        return;
+    }
+
+    currentSymbol = symbol;
+
+    const details = document.getElementById("details");
+
+    details.innerHTML = "Loading stock data...";
+
+    try {
+
+        const response = await fetch(
+            `/stock/${encodeURIComponent(symbol)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.error || data.message) {
+            details.innerHTML = "Stock data not available.";
+            return;
+        }
+
+        details.innerHTML = `
+            <h2>${data.symbol}</h2>
+
+            <div class="stock-values">
+
+                <div class="value-card">
+                    <p>Open</p>
+                    <b>${data.open ?? "N/A"}</b>
+                </div>
+
+                <div class="value-card">
+                    <p>High</p>
+                    <b>${data.high ?? "N/A"}</b>
+                </div>
+
+                <div class="value-card">
+                    <p>Low</p>
+                    <b>${data.low ?? "N/A"}</b>
+                </div>
+
+                <div class="value-card">
+                    <p>Close</p>
+                    <b>${data.close ?? data.latest_close ?? "N/A"}</b>
+                </div>
+
+                <div class="value-card">
+                    <p>Volume</p>
+                    <b>${data.volume ?? "N/A"}</b>
+                </div>
+
+            </div>
+
+            <button onclick="addToWatchlist(
+                '${data.symbol}', '${data.symbol}'
+            )">
+                Add to Watchlist
+            </button>
+
+            <button class="manual-refresh-btn" onclick="openDataManagement()">
+                Edit & Manage Data
+            </button>
+        `;
+
+        document.getElementById("chart").src =
+            `/chart/${encodeURIComponent(symbol)}`;
+
+    } catch (error) {
+
+        details.innerHTML = "Unable to load stock data.";
+        console.error(error);
+
+    }
+}
+
+
+/* SEARCH COMPANY */
+
+async function searchCompany() {
+
+    const company = document.getElementById("company")
+        .value.trim();
+
+    if (!company) {
+        alert("Please enter company name");
+        return;
+    }
+
+    const results = document.getElementById("companyResults");
+
+    results.innerHTML = "Searching...";
+
+    try {
+
+        const response = await fetch(
+            `/search-company/${encodeURIComponent(company)}`
+        );
+
+        const data = await response.json();
+
+        if (!data.results || data.results.length === 0) {
+            results.innerHTML = "Company not found";
+            return;
+        }
+
+        results.innerHTML = data.results.map(stock => `
+            <div class="company-result">
+
+                <b>${stock.name}</b> - ${stock.symbol}
+
+                <button onclick="loadSelectedStock('${stock.symbol}')">
+                    View Stock
+                </button>
+
+            </div>
+        `).join("");
+
+    } catch (error) {
+
+        results.innerHTML = "Company search failed.";
+        console.error(error);
+
+    }
+}
+
+
+/* LOAD SELECTED STOCK */
+
+function loadSelectedStock(symbol) {
+
+    document.getElementById("symbol").value = symbol;
+
+    searchStock();
+
+}
+
+
+/* ADD TO WATCHLIST */
+
+async function addToWatchlist(symbol, companyName) {
+
+    try {
+
+        const params = new URLSearchParams({
+            symbol: symbol,
+            company_name: companyName
+        });
+
+        const response = await fetch(
+            `/watchlist/add?${params}`,
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        alert(data.message || "Unable to add stock");
+
+        if (response.ok) {
+            loadWatchlist();
+        }
+
+    } catch (error) {
+
+        alert("Watchlist add failed");
+        console.error(error);
+
+    }
+}
+
+
+/* LOAD WATCHLIST */
+
+async function loadWatchlist() {
+
+    const box = document.getElementById("watchlist");
+
+    box.innerHTML = "Loading watchlist...";
+
+    try {
+
+        const response = await fetch("/watchlist");
+
+        const data = await response.json();
+
+        if (!data.watchlist || data.watchlist.length === 0) {
+            box.innerHTML = "No stocks in watchlist.";
+            return;
+        }
+
+        box.innerHTML = data.watchlist.map(stock => `
+            <div class="watch-item">
+
+                <b>${stock.company_name} (${stock.symbol})</b>
+
+                <button
+                    class="remove-btn"
+                    onclick="removeStock('${stock.symbol}')"
+                >
+                    Remove
+                </button>
+
+            </div>
+        `).join("");
+
+    } catch (error) {
+
+        box.innerHTML = "Unable to load watchlist.";
+        console.error(error);
+
+    }
+}
+
+
+/* REMOVE STOCK FROM WATCHLIST */
+
+async function removeStock(symbol) {
+
+    try {
+
+        const response = await fetch(
+            `/watchlist/remove/${encodeURIComponent(symbol)}`,
+            { method: "DELETE" }
+        );
+
+        const data = await response.json();
+
+        alert(data.message);
+
+        loadWatchlist();
+
+    } catch (error) {
+
+        alert("Unable to remove stock");
+        console.error(error);
+
+    }
+}
+
+
+/* MANUAL REFRESH */
+
+async function manualRefresh() {
+
+    const status = document.getElementById("refreshStatus");
+
+    status.innerText = "Refreshing all watchlist stocks...";
+
+    try {
+
+        const response = await fetch(
+            "/manual-refresh",
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail || data.error || "Manual refresh failed"
+            );
+
+        }
+
+        status.innerText = data.message || "Manual Refresh Completed!";
+
+        await loadWatchlist();
+
+        const selectedSymbol = document.getElementById("symbol")
+            .value.trim();
+
+        if (selectedSymbol) {
+
+            document.getElementById("chart").src =
+                `/chart/${encodeURIComponent(selectedSymbol)}?refresh=${Date.now()}`;
+
+        }
+
+    } catch (error) {
+
+        status.innerText = "Unable to complete manual refresh.";
+
+        console.error("Manual Refresh Error:", error);
+
+        alert("Manual refresh failed. Check the VS Code terminal.");
+
+    }
+}
+
+
+/* START AUTO REFRESH */
+
+async function startAutoRefresh() {
+
+    const interval = Number(
+        document.getElementById("refreshInterval").value
+    );
+
+    if (!Number.isInteger(interval) || interval < 1) {
+
+        alert("Please enter at least 1 minute.");
+
+        return;
+
+    }
+
+    const status = document.getElementById("refreshStatus");
+
+    status.innerText = "Starting automatic refresh...";
+
+    try {
+
+        const response = await fetch(
+            `/auto-refresh/start?interval_minutes=${interval}`,
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        status.innerText =
+            data.message || data.error || "Refresh started.";
+
+    } catch (error) {
+
+        status.innerText = "Unable to start auto refresh.";
+
+        console.error(error);
+
+    }
+}
+
+
+/* STOP AUTO REFRESH */
+
+async function stopAutoRefresh() {
+
+    const status = document.getElementById("refreshStatus");
+
+    status.innerText = "Stopping automatic refresh...";
+
+    try {
+
+        const response = await fetch(
+            "/auto-refresh/stop",
+            { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        status.innerText =
+            data.message || "Refresh stopped.";
+
+    } catch (error) {
+
+        status.innerText = "Unable to stop auto refresh.";
+
+        console.error(error);
+
+    }
+}
+
+
+/* OPEN DATA MANAGEMENT */
+
+function openDataManagement() {
+
+    if (!currentSymbol) {
+
+        const typedSymbol = document.getElementById("symbol")
+            .value.trim().toUpperCase();
+
+        if (typedSymbol) {
+            currentSymbol = typedSymbol;
+        }
+
+    }
+
+    if (!currentSymbol) {
+
+        alert("Please search a stock first.");
+
+        return;
+
+    }
+
+    document.getElementById("manageSymbol").innerText =
+        "Managing records for: " + currentSymbol;
+
+    document.getElementById("dataManagement")
+        .scrollIntoView({ behavior: "smooth" });
+
+    loadDataRecords();
+
+}
+
+
+/* LOAD STOCK RECORDS */
+
+async function loadDataRecords() {
+
+    if (!currentSymbol) {
+
+        alert("Please search a stock first.");
+
+        return;
+
+    }
+
+    const box = document.getElementById("dataRecords");
+
+    box.innerText = "Loading stock records...";
+
+    try {
+
+        const response = await fetch(
+            `/data/${encodeURIComponent(currentSymbol)}`
+        );
+
+        const records = await response.json();
+
+        if (!response.ok || !Array.isArray(records)) {
+
+            throw new Error(
+                records.error || records.detail || "Unable to load records"
+            );
+
+        }
+
+        if (records.length === 0) {
+
+            box.innerHTML =
+                "No records found for " + currentSymbol +
+                ". You can add one above.";
+
+            return;
+
+        }
+
+        box.innerHTML = `
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Open</th>
+                        <th>High</th>
+                        <th>Low</th>
+                        <th>Close</th>
+                        <th>Volume</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    ${records.map(record => `
+                        <tr>
+
+                            <td>${record.id}</td>
+
+                            <td>${String(record.stock_date).slice(0, 10)}</td>
+
+                            <td>${record.open_price}</td>
+
+                            <td>${record.high_price}</td>
+
+                            <td>${record.low_price}</td>
+
+                            <td>${record.close_price}</td>
+
+                            <td>${record.volume}</td>
+
+                            <td>
+
+                                <button class="edit-btn"
+                                    onclick="editStockRecord(
+                                        ${record.id},
+                                        '${String(record.stock_date).slice(0, 10)}',
+                                        ${record.open_price},
+                                        ${record.high_price},
+                                        ${record.low_price},
+                                        ${record.close_price},
+                                        ${record.volume}
+                                    )">
+                                    Edit
+                                </button>
+
+                                <button class="remove-btn"
+                                    onclick="deleteStockRecord(${record.id})">
+                                    Delete
+                                </button>
+
+                            </td>
+
+                        </tr>
+                    `).join("")}
+
+                </tbody>
+
+            </table>
+        `;
+
+    } catch (error) {
+
+        box.innerText = "Unable to load records: " + error.message;
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* EDIT STOCK RECORD */
+
+function editStockRecord(id, date, open, high, low, close, volume) {
+
+    document.getElementById("recordId").value = id;
+
+    document.getElementById("dataDate").value = date;
+
+    document.getElementById("dataOpen").value = open;
+
+    document.getElementById("dataHigh").value = high;
+
+    document.getElementById("dataLow").value = low;
+
+    document.getElementById("dataClose").value = close;
+
+    document.getElementById("dataVolume").value = volume;
+
+    document.getElementById("dataFormTitle").innerText =
+        "Edit Stock Record (ID: " + id + ")";
+
+    document.getElementById("dataMessage").innerText =
+        "Update the values and click Save Record.";
+
+    document.getElementById("dataManagement")
+        .scrollIntoView({ behavior: "smooth" });
+
+}
+
+
+/* CLEAR FORM */
+
+function resetDataForm() {
+
+    document.getElementById("recordId").value = "";
+
+    document.getElementById("dataDate").value = "";
+
+    document.getElementById("dataOpen").value = "";
+
+    document.getElementById("dataHigh").value = "";
+
+    document.getElementById("dataLow").value = "";
+
+    document.getElementById("dataClose").value = "";
+
+    document.getElementById("dataVolume").value = "";
+
+    document.getElementById("dataFormTitle").innerText =
+        "Add New Stock Record";
+
+    document.getElementById("dataMessage").innerText = "";
+
+}
+
+
+/* ADD OR UPDATE STOCK RECORD */
+
+async function saveStockRecord() {
+
+    if (!currentSymbol) {
+
+        alert("Please search a stock first.");
+
+        return;
+
+    }
+
+    const recordId = document.getElementById("recordId").value;
+
+    const payload = {
+
+        stock_date: document.getElementById("dataDate").value,
+
+        open_price: document.getElementById("dataOpen").value,
+
+        high_price: document.getElementById("dataHigh").value,
+
+        low_price: document.getElementById("dataLow").value,
+
+        close_price: document.getElementById("dataClose").value,
+
+        volume: document.getElementById("dataVolume").value
+
+    };
+
+    if (Object.values(payload).some(value => value === "")) {
+
+        alert("Please fill in all six fields.");
+
+        return;
+
+    }
+
+    const url = recordId
+        ? `/data/update/${encodeURIComponent(recordId)}`
+        : `/data/${encodeURIComponent(currentSymbol)}`;
+
+    const method = recordId ? "PUT" : "POST";
+
+    try {
+
+        const response = await fetch(url, {
+
+            method,
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(payload)
+
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || result.error || result.detail) {
+
+            throw new Error(
+                result.error || result.detail || "Save failed"
+            );
+
+        }
+
+        resetDataForm();
+
+        document.getElementById("dataMessage").innerText =
+            result.message || "Record saved successfully.";
+
+        await loadDataRecords();
+
+        document.getElementById("chart").src =
+            `/chart/${encodeURIComponent(currentSymbol)}?refresh=${Date.now()}`;
+
+    } catch (error) {
+
+        alert("Unable to save record: " + error.message);
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* DELETE STOCK RECORD */
+
+async function deleteStockRecord(recordId) {
+
+    if (!confirm("Delete this stock record permanently?")) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch(
+            `/data/delete/${encodeURIComponent(recordId)}`,
+            { method: "DELETE" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.error || result.detail) {
+
+            throw new Error(
+                result.error || result.detail || "Delete failed"
+            );
+
+        }
+
+        document.getElementById("dataMessage").innerText =
+            result.message || "Record deleted successfully.";
+
+        await loadDataRecords();
+
+        document.getElementById("chart").src =
+            `/chart/${encodeURIComponent(currentSymbol)}?refresh=${Date.now()}`;
+
+    } catch (error) {
+
+        alert("Unable to delete record: " + error.message);
+
+        console.error(error);
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
