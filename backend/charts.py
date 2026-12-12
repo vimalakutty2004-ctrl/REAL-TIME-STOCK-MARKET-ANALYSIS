@@ -144,7 +144,6 @@ def create_stock_chart(symbol):
             row=2, col=2
         )
 
-    # Professional white dashboard
     fig.update_layout(
         title=dict(
             text=f"{symbol.upper()} - Financial Stock Analysis",
@@ -162,7 +161,6 @@ def create_stock_chart(symbol):
         margin=dict(l=45, r=35, t=100, b=50),
         barmode="relative",
 
-        # Separate legend for Chart 1
         legend=dict(
             x=0.02, y=0.96,
             bgcolor="#F4F7FB",
@@ -171,7 +169,6 @@ def create_stock_chart(symbol):
             font=dict(color="#101C3A", size=10)
         ),
 
-        # Separate legend for Chart 2
         legend2=dict(
             x=0.56, y=0.96,
             bgcolor="#F4F7FB",
@@ -180,7 +177,6 @@ def create_stock_chart(symbol):
             font=dict(color="#101C3A", size=10)
         ),
 
-        # Separate legend for Chart 3
         legend3=dict(
             x=0.02, y=0.43,
             bgcolor="#F4F7FB",
@@ -189,7 +185,6 @@ def create_stock_chart(symbol):
             font=dict(color="#101C3A", size=10)
         ),
 
-        # Separate legend for Chart 4
         legend4=dict(
             x=0.56, y=0.43,
             bgcolor="#F4F7FB",
@@ -216,8 +211,14 @@ def create_stock_chart(symbol):
         include_plotlyjs="cdn"
     )
 
-    # Stock values table
-    table_html = df.round(2).to_html(
+    # Replace NaN values with "-"
+    table_df = df.copy()
+    table_df = table_df.round(2)
+    table_df = table_df.astype(object).where(
+        pd.notna(table_df), "-"
+    )
+
+    table_html = table_df.to_html(
         index=False,
         classes="stock-table",
         border=0
